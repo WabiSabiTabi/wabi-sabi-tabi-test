@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wabi Sabi Tabi – test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Cormorant+Garamond:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho&display=swap&text=%E8%A9%A6%E3%81%97">
+<style>
+:root {
+  --paper: #fbf9f6; --card: #ffffff; --line: #e3dad0;
+  --ink: #2a2522; --muted: #7b7068; --sakura: #ecc1c9; --sakura-ink: #a8506a;
+  --display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --body: "Albert Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --kanji: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1817; --card: #221e1c; --line: #3a3331;
+    --ink: #eee7df; --muted: #a99d94; --sakura: #6f4250; --sakura-ink: #eba9ba;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.app { max-width: 760px; margin: 0 auto; padding: 48px 16px 96px; display: flex; flex-direction: column; gap: 32px; }
+.mast { display: grid; gap: 12px; }
+.kicker { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted);
+  font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+.kanji { font-family: var(--kanji); font-size: 30px; color: var(--sakura-ink); line-height: 1; letter-spacing: 0; text-transform: none; }
+h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(44px, 9vw, 80px); line-height: .95; letter-spacing: -.01em; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 8px; }
+.lab { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.big { font-family: var(--display); font-size: clamp(26px, 6vw, 36px); line-height: 1.1; }
+.note { margin: 0; color: var(--muted); font-size: 14px; }
+.pill { justify-self: start; font-size: 13px; padding: 4px 12px; border-radius: 999px; background: var(--sakura); color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="mast">
+    <p class="kicker"><span class="kanji" lang="ja">試し</span><span>tameshi · próba</span></p>
+    <h1>Wabi Sabi Tabi – test</h1>
+  </header>
+
+  <section class="card">
+    <span class="lab">Hosting</span>
+    <span class="big">Działa! Ta strona jest w internecie.</span>
+    <span class="pill" id="device">…</span>
+  </section>
+
+  <section class="card">
+    <span class="lab">Otwarte</span>
+    <span class="big" id="when">…</span>
+    <p class="note">Ten czas liczy przeglądarka (frontend). Serwer GitHub Pages tylko wysłał plik.</p>
+  </section>
+
+  <p class="note">To publiczna strona testowa z nauki (dzień 9). Nie ma tu żadnych danych z planera.</p>
+</main>
+<script>
+  var ua = navigator.userAgent;
+  var device = /iPhone/.test(ua) ? "Otwarte na iPhonie 📱"
+             : /iPad/.test(ua) ? "Otwarte na iPadzie"
+             : /Android/.test(ua) ? "Otwarte na telefonie z Androidem"
+             : /Windows/.test(ua) ? "Otwarte na komputerze z Windows 💻"
+             : /Mac/.test(ua) ? "Otwarte na Macu"
+             : "Otwarte na innym urządzeniu";
+  document.getElementById("device").textContent = device;
+  document.getElementById("when").textContent = new Date().toLocaleString("pl-PL", {
+    weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+  });
+</script>
+</body>
+</html>
