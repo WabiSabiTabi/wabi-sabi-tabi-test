@@ -18,6 +18,10 @@ self.addEventListener("activate", (event) => {
 // Każda prośba o plik przechodzi tędy.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Do cache trafiają tylko pliki strony, czcionki i SDK. Logowania i bazy nie dotykam.
+  const host = new URL(event.request.url).hostname;
+  const wolno = [self.location.hostname, "fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.com"];
+  if (!wolno.includes(host)) return;
   event.respondWith(zInternetuAlboZCache(event));
 });
 

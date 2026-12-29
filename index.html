@@ -37,6 +37,11 @@ h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(
 .big { font-family: var(--display); font-size: clamp(26px, 6vw, 36px); line-height: 1.1; }
 .note { margin: 0; color: var(--muted); font-size: 14px; }
 .pill { justify-self: start; font-size: 13px; padding: 4px 12px; border-radius: 999px; background: var(--sakura); color: var(--ink); }
+.btn { justify-self: start; min-height: 44px; padding: 10px 20px; font: inherit; font-weight: 500; border-radius: 999px;
+  border: 1px solid var(--sakura-ink); background: transparent; color: var(--sakura-ink); cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: default; }
+.blad { margin: 0; color: var(--sakura-ink); font-size: 14px; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -58,7 +63,15 @@ h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(
     <p class="note">Ten czas liczy przeglądarka (frontend). Serwer GitHub Pages tylko wysłał plik.</p>
   </section>
 
-  <p class="note">To publiczna strona testowa z nauki (dzień 9). Nie ma tu żadnych danych z planera.</p>
+  <section class="card">
+    <span class="lab">Logowanie</span>
+    <span class="big" id="kto" aria-live="polite">Sprawdzam…</span>
+    <button class="btn" id="zaloguj" type="button" hidden>Zaloguj przez Google</button>
+    <button class="btn" id="wyloguj" type="button" hidden>Wyloguj</button>
+    <p class="blad" id="blad" role="alert" hidden></p>
+  </section>
+
+  <p class="note">To publiczna strona testowa z nauki (dni 9–11). Nie ma tu żadnych danych z planera.</p>
 </main>
 <script>
   var ua = navigator.userAgent;
@@ -73,6 +86,57 @@ h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(
     weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+
+<!-- Logowanie przez Google (Firebase, dzień 11) -->
+<script type="module">
+  // SDK: gotowy kod od Firebase
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  // Konfiguracja: z którym projektem łączy się strona. Klucz API jest publiczny, danych pilnują reguły.
+  const firebaseConfig = {
+    apiKey: "AIzaSyDBzzY8qY34h8ZTOkKBE34dOYTvbhAytI8",
+    authDomain: "wabi-sabi-tabi.firebaseapp.com",
+    projectId: "wabi-sabi-tabi",
+    storageBucket: "wabi-sabi-tabi.firebasestorage.app",
+    messagingSenderId: "1053593685708",
+    appId: "1:1053593685708:web:2b4c25a02c77a18ef13c69"
+  };
+
+  const auth = getAuth(initializeApp(firebaseConfig));
+  auth.languageCode = "pl";
+
+  const kto = document.getElementById("kto");
+  const zaloguj = document.getElementById("zaloguj");
+  const wyloguj = document.getElementById("wyloguj");
+  const blad = document.getElementById("blad");
+
+  function pokazBlad(error) {
+    blad.textContent = error ? "Nie udało się: " + (error.code || error.message) : "";
+    blad.hidden = !error;
+  }
+
+  // Firebase sam daje znać, gdy ktoś się zaloguje albo wyloguje
+  onAuthStateChanged(auth, (osoba) => {
+    kto.textContent = osoba ? "Zalogowana: " + (osoba.displayName || osoba.email) : "Niezalogowana";
+    zaloguj.hidden = !!osoba;
+    wyloguj.hidden = !osoba;
+  });
+
+  zaloguj.addEventListener("click", async () => {
+    pokazBlad(null);
+    zaloguj.disabled = true;
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (error) { pokazBlad(error); }
+    finally { zaloguj.disabled = false; }
+  });
+
+  wyloguj.addEventListener("click", async () => {
+    pokazBlad(null);
+    try { await signOut(auth); } catch (error) { pokazBlad(error); }
+  });
 </script>
 </body>
 </html>
